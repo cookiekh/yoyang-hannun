@@ -156,7 +156,7 @@ details[open]{padding-bottom:14px}
 .gal span{font-size:14px;font-weight:600;color:var(--sub)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 색 규칙(건보공단 심벌 색): 빨강은 주 버튼·선택·월 비용 숫자·로고 "한눈에"에만 */a,.logo,.step,.cmp td.best,.ct tr.grp th,.linkbtn,.qm,.mt,.big2,.t-n,.pick{color:var(--strong)}.pick{border-color:var(--line)}.bars i,.hist div{background:var(--strong)}.hero{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.hero .big{color:var(--ac)}.steps li::before{background:var(--strong);color:var(--card)}.opt:hover,.fac:hover{border-color:var(--strong)}span[style*="var(--ac)"]{color:var(--strong)!important}.logo .lg2{color:var(--ac)}.logo{display:inline-flex;align-items:center;gap:6px}.logo .lgm{flex:none}.logo .lgt{letter-spacing:-.02em}h1,h2,.figure,.hrow b{color:var(--head)}.hist div{opacity:1;background:var(--line)}.hist div.hl{background:var(--ac)}.mini{background:var(--card);border:1.5px solid var(--line)}.tag.t-ok,.tag.t-mid,.tag.t-bad,.tag.t-n{background:transparent;padding:3px 0;color:var(--sub);font-weight:600}.tag.lv0::before,.tag.lv1::before,.tag.lv2::before,.tag.lv3::before,.tag.lv4::before,.tag[class*=ev-]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;box-sizing:border-box}.tag.lv2::before,.tag.lv3::before,.tag.ev-C::before{background:var(--sub)}.tag.lv4::before,.tag.ev-D::before,.tag.ev-E::before{border:2px solid var(--line)}.tag.lv0,.tag.lv1,.tag.ev-A,.tag.ev-B{color:var(--ac);font-weight:800}.tag.lv0::before,.tag.lv1::before,.tag.ev-A::before,.tag.ev-B::before{background:var(--ac)}.fac .cost{border-top:1px solid light-dark(#eeefee,#555555);padding-top:10px;margin-top:12px}.fac .meta{display:inline-block;background:light-dark(#eeefee,#555555);color:var(--sub);border-radius:999px;padding:1px 10px;margin-top:6px;font-size:13px}.ch{background:transparent;border-bottom:1px solid light-dark(#eeefee,#555555)}.ct{border:1.5px solid var(--line);border-radius:16px;border-collapse:separate;border-spacing:0}.ct th{background:var(--card);color:var(--sub);font-weight:600}.ct tr.grp th{background:var(--okbg);color:var(--head);font-weight:800;font-size:15px;padding:10px 12px}.ct tbody tr:last-child>*{border-bottom:0}.cline{flex-wrap:wrap;overflow-x:visible}.rgrp{display:flex;gap:8px;flex:none}
-.stg{display:grid;grid-template-columns:1fr 1fr;gap:0}.st{padding:14px 4px;border-bottom:1px solid var(--line)}.st:nth-child(even){padding-right:12px;border-right:1px solid var(--line)}.st:nth-child(odd){padding-left:16px}.st:nth-last-child(-n+2){border-bottom:0}.st span{display:block;font-size:15px;color:var(--sub)}.st b{white-space:nowrap;font-size:clamp(26px,8vw,36px);font-weight:800;letter-spacing:-.03em;color:var(--head);line-height:1.2}.st small{font-size:16px;font-weight:700;margin-left:2px;color:var(--sub)}.eyb{display:inline-block;font-size:13px;font-weight:600;color:var(--sub);background:var(--okbg);border-radius:999px;padding:4px 12px;margin:4px 0 12px}.hh{font-size:clamp(32px,9vw,40px);line-height:1.25;margin:0 0 10px}.ckl{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;padding:0;margin:12px 0 18px;font-size:15px;color:var(--sub)}.ckl li{display:flex;align-items:center;gap:6px}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:0}.st[data-st]{cursor:pointer}.chev{font-style:normal;color:var(--sub);font-weight:400}.mr.go{grid-template-columns:minmax(0,1fr) auto auto 10px}.st{padding:14px 4px;border-bottom:1px solid var(--line)}.st:nth-child(even){padding-right:12px;border-right:1px solid var(--line)}.st:nth-child(odd){padding-left:16px}.st:nth-last-child(-n+2){border-bottom:0}.st span{display:block;font-size:15px;color:var(--sub)}.st b{white-space:nowrap;font-size:clamp(26px,8vw,36px);font-weight:800;letter-spacing:-.03em;color:var(--head);line-height:1.2}.st small{font-size:16px;font-weight:700;margin-left:2px;color:var(--sub)}.eyb{display:inline-block;font-size:13px;font-weight:600;color:var(--sub);background:var(--okbg);border-radius:999px;padding:4px 12px;margin:4px 0 12px}.hh{font-size:clamp(32px,9vw,40px);line-height:1.25;margin:0 0 10px}.ckl{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;padding:0;margin:12px 0 18px;font-size:15px;color:var(--sub)}.ckl li{display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -295,7 +295,7 @@ function vStart(){
  const n=F.length,nv=F.filter(f=>avail(f).lv===0).length,nab=F.filter(f=>f.ev==='A'||f.ev==='B').length,nd=F.filter(f=>f.dem>0).length;
  const c1=f=>cost(f,{grade:'1',room:'m',rate:.2});
  const all=F.map(c1).filter(v=>v!=null);const lo=pct(all,.1),hi=pct(all,.9);
- const st=(k,v,u)=>`<div class="st"><span>${k}</span><b>${v}<small>${u}</small></b></div>`;
+ const st=(k,v,u,g)=>`<div class="st" data-st="${g}" role="button" tabindex="0"><span>${k} <i class="chev" aria-hidden="true">›</i></span><b>${v}<small>${u}</small></b></div>`;
  const op=SIDO.filter(x=>SDGU[x]);
  const ex=F.filter(f=>(f.ev==='A'||f.ev==='B')&&avail(f).lv===0&&c1(f)!=null).sort((x,y)=>c1(x)-c1(y)).slice(0,3);
  const ck=t=>`<li><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ac)"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t}</li>`;
@@ -304,9 +304,9 @@ function vStart(){
  <p class="sub" style="margin:-2px 0 16px;font-size:18px">비용·대기·평가·돌봄 인력까지</p>
  <button class="btn full" data-go="q1">우리 부모님께 맞는 곳 찾기</button>
  <ul class="ckl">${ck('가입 없이')}${ck('무료')}${ck('광고 없음')}</ul>
- <div class="card stg"><p class="sub" style="grid-column:1/-1;margin:0 0 4px;font-size:14px">지금 볼 수 있는 곳 · ${op.join('·')} ${n}곳</p>${st('바로 입소',nv,'곳')}${st('평가 A·B',nab,'곳')}${st('치매 전담실',nd,'곳')}${st('한 달 비용(원)',Math.round(lo/1e4)+'~'+Math.round(hi/1e4),'만')}</div>
+ <div class="card stg"><p class="sub" style="grid-column:1/-1;margin:0 0 4px;font-size:14px">지금 볼 수 있는 곳 · ${op.join('·')} ${n}곳</p>${st('바로 입소',nv,'곳','fv')}${st('평가 A·B',nab,'곳','fab')}${st('치매 전담실',nd,'곳','fdem')}${st('한 달 비용(원)',Math.round(lo/1e4)+'~'+Math.round(hi/1e4),'만','cost')}</div>
  ${ex.length===3?`<h2 style="font-size:20px;margin:26px 0 4px">이렇게 비교해 드려요</h2><p class="sub" style="margin:0 0 10px;font-size:14px">예: 지금 들어갈 수 있는 평가 A·B 요양원, 1등급·다인실</p>
- <div class="mini">${ex.map(f=>`<div class="mr" style="cursor:default"><span class="mn">${esc(f.name)}<small class="sub" style="display:block;font-weight:400;font-size:13px">${esc(f.gu)} · ${EVS[f.ev]}</small></span><b>${man(c1(f))}</b><span class="tag ${avail(f).c}">${avail(f).short}</span></div>`).join('')}</div>`:''}
+ <div class="mini">${ex.map(f=>`<div class="mr go" data-st="f-${esc(f.id)}" role="button" tabindex="0"><span class="mn">${esc(f.name)}<small class="sub" style="display:block;font-weight:400;font-size:13px">${esc(f.gu)} · ${EVS[f.ev]}</small></span><b>${man(c1(f))}</b><span class="tag ${avail(f).c}">${avail(f).short}</span><i class="chev" aria-hidden="true">›</i></div>`).join('')}</div>`:''}
  <p class="note center" style="margin-top:18px">${SRCS}</p>`;
 }
 function vQ1(){
@@ -510,12 +510,13 @@ function render(keep){
  window.scrollTo(0,y);
 }
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-go],[data-grade],[data-assume],[data-gu],[data-room],[data-rate],[data-f],[data-save],[data-fac],[data-adopt],[data-sido],[data-csd],[data-next],[data-gp],[data-cgu],[data-croom],[data-view],[data-dl],[data-img],[data-home],[data-auto],#condBtn,#backBtn');if(!t)return;
+ const t=e.target.closest('[data-go],[data-grade],[data-assume],[data-gu],[data-room],[data-rate],[data-f],[data-save],[data-fac],[data-adopt],[data-sido],[data-csd],[data-next],[data-gp],[data-cgu],[data-croom],[data-view],[data-dl],[data-img],[data-home],[data-auto],[data-st],#condBtn,#backBtn');if(!t)return;
  const d=t.dataset;
  if(t.id==='condBtn')return go('q1');
  if(t.id==='backBtn')return go(t.dataset.to);
  if(d.save){e.stopPropagation();return toggleSave(d.save)}
  if(d.go)return go(d.go);
+ if(d.st)return startJump(d.st);
  if(d.grade){if(d.grade==='none')return go('guide');if(d.grade==='dk')return go('check');S.grade=d.grade;S.assumed=false;persist();return go('area')}
  if(d.assume){S.grade=d.assume;S.assumed=true;persist();return go('area')}
  if(d.gp!=null){GP=d.gp==='1'?!GP:false;return render(true)}
@@ -536,9 +537,19 @@ document.addEventListener('click',e=>{
  if(d.adopt){SAVED=d.adopt.split(',');persist();return go('saved')}
  if(d.fac)return go('f-'+d.fac);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.fac)go('f-'+e.target.dataset.fac)});
+function startJump(k){
+ if(k==='cost')return go(S.grade&&S.rooms.length?'result':'q1');
+ if(!S.grade){S.grade='1';S.assumed=false}
+ if(!S.rooms.length)S.rooms=['m'];
+ if(!S.gus.length){S.sidos=SIDO.filter(x=>SDGU[x]);S.gus=[...KEYS]}
+ if(k.startsWith('f-')){persist();return go(k)}
+ S.fv=false;S.fab=false;S.fdem=false;S[k]=true;persist();go('list');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.st)return startJump(e.target.dataset.st);if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.fac)go('f-'+e.target.dataset.fac)});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('hashchange',()=>render());
 render();
+addEventListener('pageshow',()=>{if((location.hash.slice(1)||'start')==='start')scrollTo(0,0)});
 }
 </script>
 </body>
