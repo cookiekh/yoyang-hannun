@@ -357,6 +357,7 @@ function vResult(){
  return `${condBar()}
  <div class="hero"><div class="k">월 예상 비용</div>${hero}</div>
  ${S.assumed?`<p class="warnline">2등급으로 가정한 금액이에요</p>`:''}
+ <button class="btn full" data-auto="1" style="margin-top:16px">추천 3곳 비교해 보기</button><p class="note center" style="margin:6px 0 0">지금 들어갈 수 있는 곳 중 비용이 낮은 3곳이에요</p><button class="btn full ghost" data-go="list" style="margin:10px 0 14px">전체 ${p.length}곳 보기</button>
  <div class="card"><div class="rows">
  <div class="row"><span>본인부담금</span><b>${won(own)}</b></div>
  <div class="row"><span>식비·간식비</span><b>${won(mm)}</b></div>
@@ -364,8 +365,7 @@ function vResult(){
  <div class="row"><span>기저귀·병원비</span><b class="sub">따로 들어요</b></div></div></div>
  <details><summary>본인부담 감경 대상이세요?</summary>
  <div class="chips">${RATES.map(([r,t])=>`<button class="chip ${S.rate===r?'on':''}" data-rate="${r}">${t}</button>`).join('')}</div></details>
- <button class="btn full" data-auto="1" style="margin-top:16px">추천 3곳 비교해 보기</button><p class="note center" style="margin:6px 0 0">지금 들어갈 수 있는 곳 중 비용이 낮은 3곳이에요</p><button class="btn full ghost" data-go="list" style="margin-top:10px">전체 ${p.length}곳 보기</button>
- <p class="note center">${SRCS}</p>`;
+  <p class="note center">${SRCS}</p>`;
 }
 function facCard(f){
  const v=best(f),ct=costTxt(f),a=avail(f),is=issues(f,S.room),on=SAVED.includes(f.id);
