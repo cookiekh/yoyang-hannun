@@ -201,6 +201,8 @@ const RO=['m','r2','r1'];
 function rooms(){return RO.filter(r=>S.rooms.includes(r))}
 function costs(f){return rooms().map(r=>[r,cost(f,{grade:S.grade,rate:S.rate,room:r})]).filter(x=>x[1]!=null)}
 function best(f){const c=costs(f);return c.length?Math.min(...c.map(x=>x[1])):null}
+function bty(f){const n=+String(f.beauty).replace(/[^0-9]/g,'');return n?n.toLocaleString()+'원':'무료';}
+function naTxt(f){return f.np||!mealOk(f)?'비용 확인 필요':'고른 방 없음·미공시'}
 function costTxt(f,sep){const c=costs(f);if(!c.length)return null;if(c.length===1)return '월 '+man(c[0][1]);return c.map(([r,v])=>RL[r]+' '+man(v)).join(sep||' · ')}
 function issues(f,room){const x=[];if(f.np)x.push('비용 미공시');else if(f.meal==null)x.push('식사비 미공시');else if(!mealOk(f))x.push('식사비 공시값 이상('+won(f.meal)+')');if(!f.np&&f.snack==null)x.push('간식비 미공시');if(!f.np&&mealOk(f)&&S.rooms.length&&!costs(f).length)x.push('고른 방 정보 없음');return x}
 function avail(f){
@@ -236,8 +238,8 @@ function condBar(){
 const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const FIELDS=[['기관명',f=>f.name],['구',f=>f.gu],['운영',f=>f.op],['평가등급',f=>EVS[f.ev]||'신설'],['입소',f=>avail(f).t],['정원',f=>f.cap],['현원',f=>f.cur],['대기자',f=>f.wait],
  ...RO.map(r=>['월 예상 비용('+RL[r]+')',f=>{const v=cost(f,{grade:S.grade,rate:S.rate,room:r});return v==null?'확인 필요':Math.round(v)}]),
- ['본인부담금',f=>Math.round(FEE[S.grade||'2']*S.rate*30)],['식사재료비',f=>f.np||f.meal==null?'미공시':mealOk(f)?f.meal:'확인 필요('+f.meal+')'],['간식비',f=>f.np||f.snack==null?'미공시':f.snack],
- ['2인실 추가료',f=>f.r2>0?f.r2:'없음·미공시'],['1인실 추가료',f=>f.r1>0?f.r1:'없음·미공시'],['이미용비',f=>f.beauty||'미공시'],['치매 전담실',f=>f.dem?'있음':''],['확인 필요',f=>issues(f).join(', ')],['전화',f=>f.tel],['비용 등록일',f=>f.npd]];
+ ['본인부담금',f=>Math.round(FEE[S.grade||'2']*S.rate*30)],['식비',f=>f.np||f.meal==null?'미공시':mealOk(f)?f.meal:'확인 필요('+f.meal+')'],['간식비',f=>f.np||f.snack==null?'미공시':f.snack],
+ ['2인실 방값(월)',f=>f.r2>0?f.r2:'없음·미공시'],['1인실 방값(월)',f=>f.r1>0?f.r1:'없음·미공시'],['이미용비(1회)',f=>f.beauty?bty(f):'미공시'],['치매 전담실',f=>f.dem?'있음':''],['확인 필요',f=>issues(f).join(', ')],['전화',f=>f.tel],['비용 등록일',f=>f.npd]];
 function toCSV(L){return '﻿'+[`# ${condLine()} 기준, 본인부담 ${Math.round(S.rate*100)}%, ${SRCS}, 기저귀·병원비 등 실비 제외`,FIELDS.map(x=>x[0]).join(','),...L.map(f=>FIELDS.map(x=>csvCell(x[1](f))).join(','))].join('\r\n')}
 function toTSV(L){return [FIELDS.map(x=>x[0]).join('\t'),...L.map(f=>FIELDS.map(x=>String(x[1](f)??'').replace(/\t|\n/g,' ')).join('\t'))].join('\n')}
 let DL=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{DL=d;render(true)},()=>{})}catch(e){}
@@ -262,8 +264,8 @@ function drawImg(L,title){
   const a=avail(f),acol={'t-ok':'#cd0404','t-mid':'#555555','t-bad':'#555555','t-n':AC}[a.c.split(' ')[0]];
   tx(a.short,W-P-36,y+66,32,700,acol,'right');
   let yy=y+178;const cc=costs(f);
-  if(!cc.length){tx('비용 확인 필요',P+36,yy,40,800,'#cd0404');yy+=58}
-  if(cc.length)(rs.length>1?rs:[cc[0][0]]).forEach(r=>{const v=cost(f,{grade:S.grade,rate:S.rate,room:r});tx(rs.length>1?RL[r]:'한 달',P+36,yy,32,500,SUB);v!=null?tx('월 '+man(v),W-P-36,yy,46,800,AC,'right'):tx('없음·미공시',W-P-36,yy,32,600,'#cd0404','right');yy+=58});
+  if(!cc.length){tx(naTxt(f),P+36,yy,40,800,'#cd0404');yy+=58}
+  if(cc.length)(rs.length>1?rs:[cc[0][0]]).forEach(r=>{const v=cost(f,{grade:S.grade,rate:S.rate,room:r});tx(RL[r],P+36,yy,32,500,SUB);v!=null?tx('월 '+man(v),W-P-36,yy,46,800,AC,'right'):tx('없음·미공시',W-P-36,yy,32,600,SUB,'right');yy+=58});
   tx('☎ '+f.tel,P+36,y+h-28,30,500,SUB);
   y+=h+24;
  });
@@ -357,11 +359,11 @@ function vResult(){
  return `${condBar()}
  <div class="hero"><div class="k">월 예상 비용</div>${hero}</div>
  ${S.assumed?`<p class="warnline">2등급으로 가정한 금액이에요</p>`:''}
- <button class="btn full" data-auto="1" style="margin-top:16px">추천 3곳 비교해 보기</button><p class="note center" style="margin:6px 0 0">지금 들어갈 수 있는 곳 중 비용이 낮은 3곳이에요</p><button class="btn full ghost" data-go="list" style="margin:10px 0 14px">전체 ${p.length}곳 보기</button>
+ <button class="btn full" data-auto="1" style="margin-top:16px">추천 3곳 비교해 보기</button><p class="note center" style="margin:6px 0 0">${recNote(recTop(3))}</p><button class="btn full ghost" data-go="list" style="margin:10px 0 14px">전체 ${p.length}곳 보기</button>
  <div class="card"><div class="rows">
  <div class="row"><span>본인부담금</span><b>${won(own)}</b></div>
  <div class="row"><span>식비·간식비</span><b>${won(mm)}</b></div>
- ${rs.filter(r=>r!=='m').map(r=>{const v=p.map(f=>roomAdd(f,r)).filter(v=>v!=null);return v.length?`<div class="row"><span>${RL[r]} 추가</span><b>${won(pct(v,.5))}</b></div>`:''}).join('')}
+ ${rs.filter(r=>r!=='m').map(r=>{const v=p.map(f=>roomAdd(f,r)).filter(v=>v!=null);return v.length?`<div class="row"><span>${RL[r]} 방값</span><b>${won(pct(v,.5))}</b></div>`:''}).join('')}
  <div class="row"><span>기저귀·병원비</span><b class="sub">따로 들어요</b></div></div></div>
  <details><summary>본인부담 감경 대상이세요?</summary>
  <div class="chips">${RATES.map(([r,t])=>`<button class="chip ${S.rate===r?'on':''}" data-rate="${r}">${t}</button>`).join('')}</div></details>
@@ -371,24 +373,25 @@ function facCard(f){
  const v=best(f),ct=costTxt(f),a=avail(f),is=issues(f,S.room),on=SAVED.includes(f.id);
  return `<div class="fac" data-fac="${esc(f.id)}" role="button" tabindex="0"><div class="top"><div><div class="nm">${esc(f.name)}</div><div class="meta">${esc(gkLabel(f.key))}${f.op!=='민간'?' · '+esc(f.op):''}</div></div>
  <button class="pick ${on?'on':''}" data-save="${esc(f.id)}" aria-pressed="${on}">${on?'♥ 담음':'♡ 비교'}</button></div>
- <div class="cost ${v==null?'na':''} ${costs(f).length>1?'multi':''}">${ct||'비용 확인 필요'}</div>
+ <div class="cost ${v==null?'na':''} ${costs(f).length>1?'multi':''}">${ct||naTxt(f)}</div>
  <div class="tags"><span class="tag ${a.c}">${a.short}</span>${EVS[f.ev]?`<span class="tag t-n ev-${f.ev}">${EVS[f.ev]}</span>`:''}${v!=null&&is.length?'<span class="tag t-bad">일부 확인 필요</span>':''}</div></div>`;
 }
+function recNote(T){return T.length&&T.every(f=>avail(f).lv===0)?'지금 들어갈 수 있는 곳 중 비용이 낮은 3곳이에요':'빨리 들어갈 수 있는 순, 같으면 비용이 낮은 순으로 골랐어요'}
 function recTop(n){const c=f=>best(f);return pool().filter(f=>c(f)!=null&&f.ev!=='D'&&f.ev!=='E').sort((a,b)=>avail(a).lv-avail(b).lv||c(a)-c(b)).slice(0,n)}
 function miniCmp(){
  const T=recTop(3);if(T.length<2)return '';
  const mine=false;
- return `<h2 style="font-size:24px;margin:14px 0 2px">이 조건의 추천 <span style="color:var(--ac)">3곳</span></h2><p class="note" style="margin:0 0 10px">지금 들어갈 수 있는 곳 중 비용이 낮은 순이에요</p><div class="mini">
+ return `<h2 style="font-size:24px;margin:14px 0 2px">이 조건의 추천 <span style="color:var(--ac)">3곳</span></h2><p class="note" style="margin:0 0 10px">${recNote(T)}</p><div class="mini">
  ${T.map(f=>`<div class="mr" data-fac="${esc(f.id)}"><span class="mn">${esc(f.name)}</span><b>${best(f)!=null?man(best(f)):'확인 필요'}</b><span class="tag ${avail(f).c}">${avail(f).short}</span></div>`).join('')}
  <button class="btn full small" data-auto="${mine?'mine':'rec'}" style="margin-top:10px">${mine?'비교표 보기':'3곳 자세히 비교하기'}</button></div>`;
 }
 function listTable(L){
- return `<div class="cmp"><table class="lt"><thead><tr><td>요양원</td><td>한 달</td><td>입소</td><td>평가</td><td></td></tr></thead><tbody>${L.map(f=>{const on=SAVED.includes(f.id);return `<tr data-fac="${esc(f.id)}"><td><b>${esc(f.name)}</b><div class="sub">${esc(gkLabel(f.key))}</div></td><td>${costTxt(f,'<br>')||'<span style="color:var(--warn)">확인 필요</span>'}</td><td><span class="tag ${avail(f).c}">${avail(f).short}</span></td><td>${EVS[f.ev]||'신설'}</td><td><button class="pick sm ${on?'on':''}" data-save="${esc(f.id)}" aria-pressed="${on}">${on?'♥ 담음':'♡ 비교'}</button></td></tr>`}).join('')}</tbody></table></div>`;
+ return `<div class="cmp"><table class="lt"><thead><tr><td>요양원</td><td>한 달</td><td>입소</td><td>평가</td><td></td></tr></thead><tbody>${L.map(f=>{const on=SAVED.includes(f.id);return `<tr data-fac="${esc(f.id)}"><td><b>${esc(f.name)}</b><div class="sub">${esc(gkLabel(f.key))}</div></td><td>${costTxt(f,'<br>')||'<span style="color:var(--warn)">'+naTxt(f)+'</span>'}</td><td><span class="tag ${avail(f).c}">${avail(f).short}</span></td><td>${EVS[f.ev]||'신설'}</td><td><button class="pick sm ${on?'on':''}" data-save="${esc(f.id)}" aria-pressed="${on}">${on?'♥ 담음':'♡ 비교'}</button></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function vList(){
  const L=sorted();
  const so=[['rec','추천 순'],['cost','가격 낮은 순'],['wait','대기 적은 순'],['ev','평가 높은 순']];
- CUR=L;return `${condBar()}${miniCmp()}<div class="lsec"><div class="lhead"><h1 style="font-size:24px;margin:0">전체 요양원 <span style="color:var(--ac)">${L.length}곳</span></h1><div class="seg"><button class="${S.view!=='table'?'on':''}" data-view="card">카드</button><button class="${S.view==='table'?'on':''}" data-view="table">표</button></div></div>
+ CUR=L;return `${condBar()}${miniCmp()}<div class="lsec"><div class="lhead"><h1 style="font-size:24px;margin:0">${S.fv||S.fab||S.fdem?`조건에 맞는 <span style="color:var(--ac)">${L.length}곳</span> <span class="sub" style="font-size:15px;font-weight:600">/ 전체 ${pool().length}곳</span>`:`전체 요양원 <span style="color:var(--ac)">${L.length}곳</span>`}</h1><div class="seg"><button class="${S.view!=='table'?'on':''}" data-view="card">카드</button><button class="${S.view==='table'?'on':''}" data-view="table">표</button></div></div>
  <div class="sortbar"><select id="sort" aria-label="정렬">${so.map(([k,t])=>`<option value="${k}" ${S.sort===k?'selected':''}>${t}</option>`).join('')}</select>
  <button class="chip ${S.fv?'on':''}" data-f="fv">바로 입소</button><button class="chip ${S.fab?'on':''}" data-f="fab">평가 A·B</button><button class="chip ${S.fdem?'on':''}" data-f="fdem">치매 전담</button></div></div>
  ${!L.length?'<p>조건에 맞는 곳이 없어요.</p>':S.view==='table'?listTable(L):L.map(facCard).join('')}
@@ -402,7 +405,7 @@ const ICO={'방':SV('<path d="M6 40V18M6 30h52M58 40V30M6 30v-6h16a6 6 0 0 1 6 6
 function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function real(f){const d=DET[f.id]||[],y=d[1]?+d[1].slice(0,4):null,cw=d[4]||0;
  return{addr:d[0]||'',ratio:(cw&&f.cur)?+(f.cur/cw).toFixed(1):null,rn:d[5]||0,na:d[6]||0,docF:d[7]||0,docC:d[8]||0,year:y,evy:d[2],photos:0}}
-const AVGR=(()=>{const a=F.map(f=>real(f).ratio).filter(v=>v!=null);return +(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)})();
+const AVGR={};Object.keys(SDGU).forEach(sd=>{const a=F.filter(f=>f.sd===sd).map(f=>real(f).ratio).filter(v=>v!=null);AVGR[sd]=a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):null});
 function vFac(id){
  const f=byId[id];if(!f)return `<h1>요양원을 찾을 수 없어요</h1><a class="btn" href="#list">목록으로</a>`;
  const v=best(f),c=costs(f),a=avail(f),is=issues(f,S.room),on=SAVED.includes(f.id);
@@ -410,22 +413,22 @@ function vFac(id){
  if(S.grade==='3')qs.unshift('부모님이 3등급이신데, 들어가실 수 있을까요?');
  const r=(t,x)=>`<div class="row"><span>${t}</span><b>${x}</b></div>`;
  return `${condBar()}<h1 style="font-size:28px">${esc(f.name)}</h1><p class="sub">${esc(gkLabel(f.key))} · ${esc(f.op)}${EVS[f.ev]?' · '+EVS[f.ev]:''}</p>
- <div class="hero"><div class="k">월 예상 비용</div>${c.length>1?`<div class="hrows">${c.map(([r,x])=>`<div class="hrow"><span>${RL[r]}</span><b>${man(x)}</b></div>`).join('')}</div>`:`<div class="big">${v!=null?man(v):'확인 필요'}</div>`}<div class="rng"><span class="tag ${a.c}">${a.t}</span></div></div>
+ <div class="hero"><div class="k">월 예상 비용</div>${c.length>1?`<div class="hrows">${c.map(([r,x])=>`<div class="hrow"><span>${RL[r]}</span><b>${man(x)}</b></div>`).join('')}</div>`:(v!=null?`<div class="big">${man(v)}</div>`:`<div class="big" style="font-size:28px">${naTxt(f)}</div>`)}<div class="rng"><span class="tag ${a.c}">${a.t}</span></div></div>
  ${is.length?`<p class="warnline">${is.map(esc).join(' · ')}</p>`:''}
  <div class="card"><div class="rows">
  ${r('본인부담금',won(FEE[S.grade||'2']*S.rate*30))}
  ${r('식비',f.np||f.meal==null?'미공시':mealOk(f)?won(f.meal):'확인 필요')}
  ${r('간식비',f.np||f.snack==null?'미공시':won(f.snack))}
- ${rooms().filter(x=>x!=='m').map(x=>r(RL[x]+' 추가',f[x]>0?won(f[x]):'없음·미공시')).join('')}
+ ${rooms().filter(x=>x!=='m').map(x=>r(RL[x]+' 방값',f[x]>0?won(f[x]):'없음·미공시')).join('')}
  ${r('기저귀·병원비','<span class="sub">따로 들어요</span>')}</div></div>
  <div class="chips"><a class="btn" href="tel:${esc(f.tel.replace(/[^0-9]/g,''))}" style="flex:1">전화 ${esc(f.tel)}</a></div>
- ${(()=>{const x=real(f),avg=AVGR,bw=v=>Math.min(100,v/3.5*100);
+ ${(()=>{const x=real(f),avg=AVGR[f.sd],bw=v=>Math.min(100,v/3.5*100);
  return `
  <div class="card"><h3 class="ch">어디에 있나요</h3><p style="margin:0">${esc(x.addr)}</p>
  </div>
  <div class="card"><h3 class="ch">돌보는 사람은 충분한가요</h3>
  ${x.ratio!=null?`<div class="big2">요양보호사 1명이 어르신 ${x.ratio}분</div><p class="sub" style="margin:0 0 10px">숫자가 작을수록 한 분 한 분 더 챙길 수 있어요</p>
- <div class="bars"><div><span>이곳</span><i style="width:${bw(x.ratio)}%"></i><b>${x.ratio}</b></div><div><span>서울 평균</span><i class="g" style="width:${bw(avg)}%"></i><b>${avg}</b></div></div>`:'<p class="sub" style="margin:0 0 6px">요양보호사 수를 확인할 수 없어요</p>'}
+ <div class="bars"><div><span>이곳</span><i style="width:${bw(x.ratio)}%"></i><b>${x.ratio}</b></div>${avg!=null?`<div><span>${esc(f.sd)} 평균</span><i class="g" style="width:${bw(avg)}%"></i><b>${avg}</b></div>`:''}</div>`:'<p class="sub" style="margin:0 0 6px">요양보호사 수를 확인할 수 없어요</p>'}
  <div class="rows" style="margin-top:8px">${r('간호 인력',(x.rn||x.na)?[x.rn?'간호사 '+x.rn+'명':'',x.na?'간호조무사 '+x.na+'명':''].filter(Boolean).join(' · '):'<span style="color:var(--warn)">없음</span>')}</div></div>
  <div class="card"><h3 class="ch">아프시면 어떻게 하나요</h3><div class="rows">${r('의사',x.docF?'상주 의사 '+x.docF+'명':x.docC?'계약 의사 '+x.docC+'명 (정기 방문)':'<span style="color:var(--warn)">등록된 의사 없음</span>')}</div></div>
  <div class="card"><h3 class="ch">어떤 곳인가요</h3><div class="rows">${r('개원',x.year?x.year+'년 ('+(2026-x.year+1)+'년째)':'확인 필요')}${r('평가',(EVS[f.ev]||'신설, 평가 전')+(EVS[f.ev]&&x.evy?' ('+x.evy+'년)':''))}${r('면회','상담할 때 물어보세요')}</div></div>
@@ -433,8 +436,8 @@ function vFac(id){
  <details><summary>정원·대기·추가 비용</summary><div class="rows">
  ${r('정원 / 현원',(f.cap??'-')+'명 / '+(f.cur??'-')+'명')}${r('대기자',(f.wait??0).toLocaleString('ko-KR')+'명')}
  ${['r2','r1'].filter(k=>!S.rooms.includes(k)).map(k=>r(RL[k]+' 추가',f[k]>0?'한 달 '+won(f[k]):'없음·미공시')).join('')}
- ${r('이미용비',f.beauty?esc(f.beauty.replace(/:/g,' ')+'원'):'미공시')}${r('비용 등록일',esc(f.npd||'-'))}</div>
- <p class="note">원본은 국민건강보험공단 홈페이지(longtermcare.or.kr)의 ‘장기요양기관 찾기’에서 ‘${esc(f.name)}’을 검색하면 볼 수 있어요. <a href="https://www.longtermcare.or.kr/">홈페이지 열기</a></p></details>
+ ${r('이미용비',f.beauty?bty(f):'미공시')}${r('비용 등록일',esc(f.npd||'-'))}</div>
+ <p class="note">출처: 국민건강보험공단 장기요양기관 공개 자료(공공데이터포털). 같은 내용은 공단 홈페이지 ‘장기요양기관 찾기’에서 ‘${esc(f.name)}’을 검색해도 볼 수 있어요.</p></details>
  <details><summary>상담 전화, 이렇게 물어보세요</summary><ul class="qlist">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></details>
  <button class="btn full ${on?'ghost':''}" data-save="${esc(f.id)}" style="margin-top:16px">${on?'비교함에서 삭제':'♡ 비교함에 담기'}</button>`;
 }
@@ -445,17 +448,16 @@ function vCompare(ids,shared){
  const row=(t,fn,best)=>`<tr><th>${t}</th>${L.map((f,i)=>`<td class="${best&&best(f,i)?'best':''}">${fn(f,i)}</td>`).join('')}</tr>`;
  const grp=t=>`<tr class="grp"><th colspan="${L.length+1}">${t}</th></tr>`;
  const w=v=>v==null?'-':won(v);
- return `${condBar()}<h1 style="font-size:30px">${shared==='rec'?'추천 3곳 비교':shared?'가족이 보낸 비교':'비교함 <span class="sub" style="font-size:18px">'+L.length+'/5</span>'}</h1>${shared==='rec'?'<p class="sub" style="margin-top:-6px">지금 들어갈 수 있는 곳 중 비용이 낮은 3곳이에요</p>':''}
+ return `${condBar()}<h1 style="font-size:30px">${shared==='rec'?'추천 3곳 비교':shared?'가족이 보낸 비교':'비교함 <span class="sub" style="font-size:18px">'+L.length+'/5</span>'}</h1>${shared==='rec'?`<p class="sub" style="margin-top:-6px">${recNote(L)}</p>`:''}
  <div class="cmp"><table class="ct" style="min-width:${120+L.length*150}px"><thead><tr><th></th>${L.map(f=>`<td>${esc(f.name)}<div class="sub" style="font-weight:400">${esc(gkLabel(f.key))} · ${esc(f.op)}</div></td>`).join('')}</tr></thead><tbody>
  ${grp('한 달 예상 비용')}
- ${rooms().map(r=>{const v=L.map(f=>cost(f,{grade:S.grade,rate:S.rate,room:r})),m=Math.min(...v.filter(x=>x!=null));return row(RL[r],(f,i)=>v[i]!=null?'<b>'+man(v[i])+'</b>':(r==='m'?'<span style="color:var(--warn)">확인 필요</span>':'<span style="color:var(--sub)">없음·미공시</span>'),(f,i)=>v[i]!=null&&v[i]===m)}).join('')}
- ${grp('비용 항목')}
+ ${rooms().map(r=>{const v=L.map(f=>cost(f,{grade:S.grade,rate:S.rate,room:r})),m=Math.min(...v.filter(x=>x!=null));return row(RL[r],(f,i)=>v[i]!=null?'<b>'+man(v[i])+'</b>':(f.np||!mealOk(f)?'<span style="color:var(--warn)">확인 필요</span>':'<span style="color:var(--sub)">없음·미공시</span>'),(f,i)=>v[i]!=null&&v[i]===m)}).join('')}
+ ${grp('비용 항목 (한 달)')}
  ${row('본인부담금',f=>won(FEE[S.grade]*S.rate*30))}
- ${row('식사재료비',f=>f.np||f.meal==null?'미공시':mealOk(f)?won(f.meal):'확인 필요')}
+ ${row('식비',f=>f.np||f.meal==null?'미공시':mealOk(f)?won(f.meal):'확인 필요')}
  ${row('간식비',f=>f.np||f.snack==null?'미공시':won(f.snack))}
- ${row('2인실 추가',f=>f.r2>0?won(f.r2):'없음·미공시')}
- ${row('1인실 추가',f=>f.r1>0?won(f.r1):'없음·미공시')}
- ${row('이미용비',f=>f.beauty?esc(f.beauty.replace(/:/g,' ')+'원'):'미공시')}
+ ${['r2','r1'].map(k=>row(RL[k]+(S.rooms.includes(k)?' 방값':' 추가'),f=>f[k]>0?won(f[k]):'없음·미공시')).join('')}
+ ${row('이미용비',f=>f.beauty?bty(f):'미공시')}
  ${grp('입소와 평가')}
  ${row('입소',f=>`<span class="tag ${avail(f).c}">${avail(f).short}</span>`,f=>avail(f).lv===bl&&bl<=1)}
  ${row('정원·현원',f=>(f.cap??'-')+' / '+(f.cur??'-')+'명')}
@@ -472,10 +474,10 @@ function vCompare(ids,shared){
  ${shared&&shared!=='rec'?`<button class="btn full ghost" data-adopt="${esc(ids.join(','))}" style="margin-top:10px">내 비교함에 담기</button>`:''}
  <p class="note center">기저귀·병원비 등 실비는 빠져 있어요 · ${SRCS}</p>`;
 }
-function summary(L,cs){return `[요양원 비교] ${condLine()}\n`+L.map((f,i)=>`- ${f.name}(${f.gu}): ${costTxt(f)||'비용 확인 필요'}, ${avail(f).short}, ☎ ${f.tel}`).join('\n')+`\n※ 기저귀·병원비 별도, ${ASOF} 공단 공시 기준`}
+function summary(L,cs){return `[요양원 비교] ${condLine()}${S.rate!==0.2?' · 본인부담 '+Math.round(S.rate*100)+'%':''}\n`+L.map((f,i)=>`- ${f.name}(${f.gu}): ${costTxt(f)||naTxt(f)}, ${avail(f).short}, ☎ ${f.tel}`).join('\n')+`\n※ 기저귀·병원비 별도, ${ASOF} 공단 공시 기준`}
 function sorted(){
  let p=pool();
- if(S.fv)p=p.filter(f=>avail(f).lv<=1);if(S.fab)p=p.filter(f=>f.ev==='A'||f.ev==='B');if(S.fdem)p=p.filter(f=>f.dem);
+ if(S.fv)p=p.filter(f=>avail(f).lv===0);if(S.fab)p=p.filter(f=>f.ev==='A'||f.ev==='B');if(S.fdem)p=p.filter(f=>f.dem);
  const c=f=>{const v=best(f);return v==null?1e12:v};
  const k={rec:(a,b)=>(best(a)==null)-(best(b)==null)||avail(a).lv-avail(b).lv||c(a)-c(b),cost:(a,b)=>c(a)-c(b),wait:(a,b)=>avail(a).lv-avail(b).lv||(a.wait||0)-(b.wait||0),ev:(a,b)=>EVR[a.ev]-EVR[b.ev]||c(a)-c(b)}[S.sort];
  return p.sort(k);
