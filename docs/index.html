@@ -432,7 +432,7 @@ function vFac(id){
  <div class="card"><h3 class="ch">시설 이미지</h3>${x.photos?`<div class="ph">${['방','식당','거실','복도'].slice(0,x.photos+1).map(n=>`<div><span>${n}</span></div>`).join('')}</div>`:'<p class="sub" style="margin:0">아직 등록된 이미지가 없어요. 상담할 때 보내 달라고 해 보세요.</p>'}</div>`})()}
  <details><summary>정원·대기·추가 비용</summary><div class="rows">
  ${r('정원 / 현원',(f.cap??'-')+'명 / '+(f.cur??'-')+'명')}${r('대기자',(f.wait??0).toLocaleString('ko-KR')+'명')}
- ${r('2인실 추가',f.r2>0?won(f.r2):'없음·미공시')}${r('1인실 추가',f.r1>0?won(f.r1):'없음·미공시')}
+ ${['r2','r1'].filter(k=>!S.rooms.includes(k)).map(k=>r(RL[k]+' 추가',f[k]>0?'한 달 '+won(f[k]):'없음·미공시')).join('')}
  ${r('이미용비',f.beauty?esc(f.beauty.replace(/:/g,' ')+'원'):'미공시')}${r('비용 등록일',esc(f.npd||'-'))}</div>
  <p class="note">원본은 국민건강보험공단 홈페이지(longtermcare.or.kr)의 ‘장기요양기관 찾기’에서 ‘${esc(f.name)}’을 검색하면 볼 수 있어요. <a href="https://www.longtermcare.or.kr/">홈페이지 열기</a></p></details>
  <details><summary>상담 전화, 이렇게 물어보세요</summary><ul class="qlist">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></details>
