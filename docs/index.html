@@ -156,6 +156,7 @@ details[open]{padding-bottom:14px}
 .gal span{font-size:14px;font-weight:600;color:var(--sub)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 색 규칙(건보공단 심벌 색): 빨강은 주 버튼·선택·월 비용 숫자·로고 "한눈에"에만 */a,.logo,.step,.cmp td.best,.ct tr.grp th,.linkbtn,.qm,.mt,.big2,.t-n,.pick{color:var(--strong)}.pick{border-color:var(--line)}.bars i,.hist div{background:var(--strong)}.hero{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.hero .big{color:var(--ac)}.steps li::before{background:var(--strong);color:var(--card)}.opt:hover,.fac:hover{border-color:var(--strong)}span[style*="var(--ac)"]{color:var(--strong)!important}.logo .lg2{color:var(--ac)}.logo{display:inline-flex;align-items:center;gap:6px}.logo .lgm{flex:none}.logo .lgt{letter-spacing:-.02em}h1,h2,.figure,.hrow b{color:var(--head)}.hist div{opacity:1;background:var(--line)}.hist div.hl{background:var(--ac)}.mini{background:var(--card);border:1.5px solid var(--line)}.tag.t-ok,.tag.t-mid,.tag.t-bad,.tag.t-n{background:transparent;padding:3px 0;color:var(--sub);font-weight:600}.tag.lv0::before,.tag.lv1::before,.tag.lv2::before,.tag.lv3::before,.tag.lv4::before,.tag[class*=ev-]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;box-sizing:border-box}.tag.lv2::before,.tag.lv3::before,.tag.ev-C::before{background:var(--sub)}.tag.lv4::before,.tag.ev-D::before,.tag.ev-E::before{border:2px solid var(--line)}.tag.lv0,.tag.lv1,.tag.ev-A,.tag.ev-B{color:var(--ac);font-weight:800}.tag.lv0::before,.tag.lv1::before,.tag.ev-A::before,.tag.ev-B::before{background:var(--ac)}.fac .cost{border-top:1px solid light-dark(#eeefee,#555555);padding-top:10px;margin-top:12px}.fac .meta{display:inline-block;background:light-dark(#eeefee,#555555);color:var(--sub);border-radius:999px;padding:1px 10px;margin-top:6px;font-size:13px}.ch{background:transparent;border-bottom:1px solid light-dark(#eeefee,#555555)}.ct{border:1.5px solid var(--line);border-radius:16px;border-collapse:separate;border-spacing:0}.ct th{background:var(--card);color:var(--sub);font-weight:600}.ct tr.grp th{background:var(--okbg);color:var(--head);font-weight:800;font-size:15px;padding:10px 12px}.ct tbody tr:last-child>*{border-bottom:0}.cline{flex-wrap:wrap;overflow-x:visible}.rgrp{display:flex;gap:8px;flex:none}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:0}.st{padding:14px 4px;border-bottom:1px solid var(--line)}.st:nth-child(even){padding-right:12px;border-right:1px solid var(--line)}.st:nth-child(odd){padding-left:16px}.st:nth-last-child(-n+2){border-bottom:0}.st span{display:block;font-size:15px;color:var(--sub)}.st b{white-space:nowrap;font-size:clamp(26px,8vw,36px);font-weight:800;letter-spacing:-.03em;color:var(--head);line-height:1.2}.st small{font-size:16px;font-weight:700;margin-left:2px;color:var(--sub)}.eyb{display:inline-block;font-size:13px;font-weight:600;color:var(--sub);background:var(--okbg);border-radius:999px;padding:4px 12px;margin:4px 0 12px}.hh{font-size:clamp(32px,9vw,40px);line-height:1.25;margin:0 0 10px}.ckl{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;padding:0;margin:12px 0 18px;font-size:15px;color:var(--sub)}.ckl li{display:flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -289,17 +290,22 @@ function copyText(s,msg){(navigator.clipboard?navigator.clipboard.writeText(s):P
 let CUR=[];
 /* ---------- screens ---------- */
 function vStart(){
- const all=F.map(f=>cost(f,{grade:'1',room:'m',rate:.2})).filter(v=>v!=null);
- const lo=pct(all,.1),hi=pct(all,.9),md=pct(all,.5);
- const mn=700000,mx=1300000,bins=Array(12).fill(0);all.forEach(v=>{const i=Math.min(11,Math.max(0,Math.floor((v-mn)/(mx-mn)*12)));bins[i]++});const bm=Math.max(...bins);
- const mi=Math.min(11,Math.floor((md-mn)/(mx-mn)*12));
- return `<h1>부모님 요양원,<br>한 달에 얼마 들까요?</h1>
- <div class="card"><div class="sub">요양원 한 달 비용 · 1등급, 다인실</div>
- <div class="figure">${man(lo)} ~ ${man(hi)}</div>
- <div class="hist" aria-hidden="true">${bins.map((b,i)=>`<div class="${i===mi?'hl':''}" style="height:${Math.max(4,b/bm*100)}%"></div>`).join('')}</div>
- <div class="hax"><span>70만</span><span>130만</span></div></div>
- <button class="btn full" data-go="q1">우리 부모님 비용 계산하기</button>
- <p class="note center">${SRCS}</p>`;
+ const n=F.length,nv=F.filter(f=>avail(f).lv===0).length,nab=F.filter(f=>f.ev==='A'||f.ev==='B').length,nd=F.filter(f=>f.dem>0).length;
+ const c1=f=>cost(f,{grade:'1',room:'m',rate:.2});
+ const all=F.map(c1).filter(v=>v!=null);const lo=pct(all,.1),hi=pct(all,.9);
+ const st=(k,v,u)=>`<div class="st"><span>${k}</span><b>${v}<small>${u}</small></b></div>`;
+ const op=SIDO.filter(x=>SDGU[x]);
+ const ex=F.filter(f=>(f.ev==='A'||f.ev==='B')&&avail(f).lv===0&&c1(f)!=null).sort((x,y)=>c1(x)-c1(y)).slice(0,3);
+ const ck=t=>`<li><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ac)"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t}</li>`;
+ return `<div class="eyb">국민건강보험공단 공개 자료 · ${SRCS.split('· ')[1]||''} 기준</div>
+ <h1 class="hh">요양원 정보,<br>한눈에 비교해요</h1>
+ <p class="sub" style="margin:-2px 0 16px;font-size:18px">비용·대기·평가·돌봄 인력까지</p>
+ <button class="btn full" data-go="q1">우리 부모님께 맞는 곳 찾기</button>
+ <ul class="ckl">${ck('가입 없이')}${ck('무료')}${ck('광고 없음')}</ul>
+ <div class="card stg"><p class="sub" style="grid-column:1/-1;margin:0 0 4px;font-size:14px">지금 볼 수 있는 곳 · ${op.join('·')} ${n}곳</p>${st('바로 입소',nv,'곳')}${st('평가 A·B',nab,'곳')}${st('치매 전담실',nd,'곳')}${st('한 달 비용(원)',Math.round(lo/1e4)+'~'+Math.round(hi/1e4),'만')}</div>
+ ${ex.length===3?`<h2 style="font-size:20px;margin:26px 0 4px">이렇게 비교해 드려요</h2><p class="sub" style="margin:0 0 10px;font-size:14px">예: 지금 들어갈 수 있는 평가 A·B 요양원, 1등급·다인실</p>
+ <div class="mini">${ex.map(f=>`<div class="mr" style="cursor:default"><span class="mn">${esc(f.name)}<small class="sub" style="display:block;font-weight:400;font-size:13px">${esc(f.gu)} · ${EVS[f.ev]}</small></span><b>${man(c1(f))}</b><span class="tag ${avail(f).c}">${avail(f).short}</span></div>`).join('')}</div>`:''}
+ <p class="note center" style="margin-top:18px">${SRCS}</p>`;
 }
 function vQ1(){
  const o=[['1','1등급',''],['2','2등급',''],['3','3~5등급','입소 인정 필요'],['none','아직 없어요',''],['dk','잘 모르겠어요','']];
