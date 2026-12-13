@@ -1,0 +1,8 @@
+# 공개되면 안 되는 파일 (저장소에 절대 올리지 않음)
+apikey.txt
+*.key
+.env
+*.csv
+*.xlsx
+raw/
+data/
