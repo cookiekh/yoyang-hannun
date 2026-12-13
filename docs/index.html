@@ -360,11 +360,6 @@ function vResult(){
  <div class="hero"><div class="k">월 예상 비용</div>${hero}</div>
  ${S.assumed?`<p class="warnline">2등급으로 가정한 금액이에요</p>`:''}
  <button class="btn full" data-auto="1" style="margin-top:16px">추천 3곳 비교해 보기</button><p class="note center" style="margin:6px 0 0">${recNote(recTop(3))}</p><button class="btn full ghost" data-go="list" style="margin:10px 0 14px">전체 ${p.length}곳 보기</button>
- <div class="card"><div class="rows">
- <div class="row"><span>본인부담금</span><b>${won(own)}</b></div>
- <div class="row"><span>식비·간식비</span><b>${won(mm)}</b></div>
- ${rs.filter(r=>r!=='m').map(r=>{const v=p.map(f=>roomAdd(f,r)).filter(v=>v!=null);return v.length?`<div class="row"><span>${RL[r]} 방값</span><b>${won(pct(v,.5))}</b></div>`:''}).join('')}
- <div class="row"><span>기저귀·병원비</span><b class="sub">따로 들어요</b></div></div></div>
  <details><summary>본인부담 감경 대상이세요?</summary>
  <div class="chips">${RATES.map(([r,t])=>`<button class="chip ${S.rate===r?'on':''}" data-rate="${r}">${t}</button>`).join('')}</div></details>
   <p class="note center">${SRCS}</p>`;
@@ -412,7 +407,7 @@ function vFac(id){
  const qs=['지금 바로 들어갈 수 있을까요? 아니면 얼마나 기다려야 하나요?','식비랑 간식비는 한 달에 얼마 정도 나오나요?','기저귀나 물티슈 같은 건 따로 사야 하나요? 한 달에 얼마쯤 드나요?','병원 가실 일이 생기면 누가 모시고 가나요? 비용은 어떻게 되나요?','말씀하신 것 말고 따로 내는 돈이 또 있을까요?','면회는 언제든 가도 되나요?'];
  if(S.grade==='3')qs.unshift('부모님이 3등급이신데, 들어가실 수 있을까요?');
  const r=(t,x)=>`<div class="row"><span>${t}</span><b>${x}</b></div>`;
- return `${condBar()}<h1 style="font-size:28px">${esc(f.name)}</h1><p class="sub">${esc(gkLabel(f.key))} · ${esc(f.op)}${EVS[f.ev]?' · '+EVS[f.ev]:''}</p>
+ return `${condBar()}<h1 style="font-size:28px">${esc(f.name)}</h1><p class="sub">${esc(gkLabel(f.key))} · ${esc(f.op)}</p>
  <div class="hero"><div class="k">월 예상 비용</div>${c.length>1?`<div class="hrows">${c.map(([r,x])=>`<div class="hrow"><span>${RL[r]}</span><b>${man(x)}</b></div>`).join('')}</div>`:(v!=null?`<div class="big">${man(v)}</div>`:`<div class="big" style="font-size:28px">${naTxt(f)}</div>`)}<div class="rng"><span class="tag ${a.c}">${a.t}</span></div></div>
  ${is.length?`<p class="warnline">${is.map(esc).join(' · ')}</p>`:''}
  <div class="card"><div class="rows">
